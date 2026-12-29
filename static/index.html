@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Iron / Steel Detection Control Room</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot" id="liveDot"></span>
+        <div>
+          <h1>IRON / STEEL DETECTION</h1>
+          <p class="disclaimer">
+            Guess from appearance only — does not test the material and cannot tell iron apart from steel.
+          </p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="pill" id="modelBadge">Model: Loading...</div>
+        <button id="startBtn" class="btn btn-start" type="button">Start</button>
+        <button id="stopBtn" class="btn btn-stop" type="button" disabled>Stop</button>
+      </div>
+    </header>
+
+    <div id="alertBanner" class="alert-banner hidden" role="alert"></div>
+
+    <main class="control-grid">
+      <!-- Left: Large Video Feed -->
+      <section class="panel video-panel">
+        <div class="panel-header">
+          <h2>LIVE CAMERA FEED</h2>
+          <div class="video-meta">
+            <span id="resolutionTag">Resolution: -</span>
+            <span id="sourceTag">Source: Laptop camera (0)</span>
+          </div>
+        </div>
+
+        <div class="video-stage">
+          <img id="videoStream" class="video-img hidden" alt="Live camera stream with green detection box" />
+          <div id="videoPlaceholder" class="video-placeholder">
+            <div class="placeholder-title">CAMERA STOPPED</div>
+            <p>Check camera settings on the right and press <strong>Start</strong>.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Big Status Card + Metrics + Settings -->
+      <aside class="right-column">
+        <section class="panel status-panel">
+          <div id="statusCard" class="status-card state-stopped">
+            <div class="status-caption">DETECTION RESULT</div>
+            <div id="statusLabel" class="status-label">STOPPED</div>
+            <div id="statusScore" class="status-score">Model Score: --</div>
+            <div class="score-track">
+              <div id="scoreFill" class="score-fill" style="width: 0%;"></div>
+              <div id="thresholdMark" class="threshold-mark" style="left: 70%;"></div>
+            </div>
+            <div class="status-note">Visual guess inside the green box only</div>
+          </div>
+
+          <div class="metrics-grid">
+            <div class="metric-tile">
+              <span class="metric-name">CAMERA FPS</span>
+              <span id="cameraFps" class="metric-value">0.0</span>
+            </div>
+            <div class="metric-tile">
+              <span class="metric-name">STREAM FPS</span>
+              <span id="streamFps" class="metric-value">0.0</span>
+            </div>
+            <div class="metric-tile">
+              <span class="metric-name">MODEL CHECK</span>
+              <span id="modelMs" class="metric-value">0.0 ms</span>
+            </div>
+            <div class="metric-tile">
+              <span class="metric-name">CAMERA STATUS</span>
+              <span id="cameraStatus" class="metric-value metric-text">Stopped</span>
+            </div>
+          </div>
+
+          <div class="device-line">
+            Compute: <strong id="deviceLabel">Detecting...</strong>
+          </div>
+        </section>
+
+        <section class="panel settings-panel">
+          <h2>SETTINGS</h2>
+
+          <label class="field-label" for="sourceInput">
+            Camera Source (0 = laptop camera, or RTSP link)
+          </label>
+          <input
+            id="sourceInput"
+            class="text-input"
+            type="text"
+            value="0"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="0 or rtsp://user:password@ip:554/stream"
+          />
+          <p class="field-hint">
+            RTSP passwords stay in memory only and are never saved to disk or shown in logs.
+          </p>
+
+          <div class="slider-header">
+            <label class="field-label" for="thresholdSlider">Minimum Score</label>
+            <span id="thresholdValue" class="slider-value">0.70</span>
+          </div>
+          <input
+            id="thresholdSlider"
+            class="range-input"
+            type="range"
+            min="0.50"
+            max="0.95"
+            step="0.05"
+            value="0.70"
+          />
+          <p class="field-hint">
+            Result changes only after 3 matching checks in a row to prevent flicker.
+          </p>
+        </section>
+      </aside>
+    </main>
+
+    <!-- Bottom: Confirmed Detection History -->
+    <section class="panel history-panel">
+      <div class="panel-header">
+        <div>
+          <h2>CONFIRMED IRON / STEEL HISTORY</h2>
+          <p class="history-subtitle">
+            Saves one snapshot per confirmed object (<span id="historyCount">0</span> saved this session)
+          </p>
+        </div>
+        <a id="downloadCsvBtn" class="btn btn-csv" href="/api/history.csv" download="iron_detection_history.csv">
+          Download CSV
+        </a>
+      </div>
+
+      <div class="table-wrap">
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>Snapshot</th>
+              <th>Time</th>
+              <th>Result</th>
+              <th>Model Score</th>
+              <th>Camera</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody">
+            <tr>
+              <td colspan="5" class="empty-row">No confirmed IRON / STEEL snapshots saved yet.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- Full-size snapshot preview modal -->
+  <div id="snapshotModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-content">
+      <button id="closeModalBtn" class="btn btn-stop modal-close" type="button">Close</button>
+      <img id="modalImage" alt="Full snapshot preview" />
+      <p id="modalCaption" class="modal-caption"></p>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
