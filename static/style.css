@@ -1,516 +1,616 @@
 :root {  /* Global CSS color variables for the dark control-room theme. */
-  --bg: #070b12;           /* Deep dark background behind all panels. */
-  --panel: #101724;        /* Primary card/panel background color. */
-  --panel-2: #162032;      /* Slightly lighter background for metric tiles and pills. */
+  --bg: #070b12;           /* Deep dark page background. */
+  --panel: #101724;        /* Dark card/panel surface. */
+  --panel-2: #162032;      /* Slightly lighter inner tile background. */
   --border: #253248;       /* Subtle cool-gray border color. */
-  --text: #f3f6fb;         /* High-contrast near-white primary text. */
+  --text: #f3f6fb;         /* Crisp near-white text color. */
   --muted: #9aa8be;        /* Muted slate text for labels and hints. */
-  --green: #16a34a;        /* Green accent for Start button and iron status. */
+  --green: #16a34a;        /* Green for Start, CLEAR state, and Confirm button. */
   --green-bright: #22c55e; /* Bright green for glowing dot, borders, and slider readout. */
-  --red: #dc2626;          /* Red accent for Stop button and not-iron status. */
-  --red-bright: #ef4444;   /* Bright red border for alerts and not-iron card. */
-  --yellow: #eab308;       /* Yellow accent for warning banners and not-sure card. */
-  --slate: #1e293b;        /* Neutral dark slate for stopped status card. */
-}  /* End of root CSS variables. */
+  --red: #dc2626;          /* Red for Stop and CHECK OBJECT alert state. */
+  --red-bright: #ef4444;   /* Bright red border for alert cards and error banners. */
+  --yellow: #eab308;       /* Yellow for NOT SURE card and warning banners. */
+  --slate: #1e293b;        /* Neutral dark slate for STOPPED card and Dismiss button. */
+}  /* End root variables. */
 
-* {  /* Apply rule to every HTML element. */
-  box-sizing: border-box;  /* Include padding and borders inside element width/height calculations. */
-}  /* End universal box-sizing rule. */
+* {  /* Apply box-sizing rule globally. */
+  box-sizing: border-box;  /* Include padding and border inside width/height. */
+}  /* End universal selector. */
 
-body {  /* Base page typography and background styles. */
-  margin: 0;               /* Remove default browser outer margin. */
-  background: var(--bg);   /* Paint dark control-room page background. */
-  color: var(--text);      /* Set default readable light text color. */
-  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;  /* Clean system sans-serif fonts. */
-  line-height: 1.4;        /* Comfortable vertical line spacing. */
-}  /* End body styles. */
+body {  /* Base page typography and dark background. */
+  margin: 0;               /* Remove browser default margin. */
+  background: var(--bg);   /* Set dark control-room background. */
+  color: var(--text);      /* Set default light text color. */
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;  /* Clean sans-serif fonts. */
+  line-height: 1.4;        /* Comfortable line spacing. */
+}  /* End body rule. */
 
-.app-shell {  /* Outer layout wrapper centering the control room UI. */
-  max-width: 1600px;       /* Limit max width on ultrawide monitors. */
-  margin: 0 auto;          /* Center horizontally on the page. */
-  padding: 16px 20px 28px; /* Inner spacing around edges. */
-  display: flex;           /* Stack topbar, alerts, main grid, and history vertically. */
-  flex-direction: column;  /* Vertical stacking direction. */
+.app-shell {  /* Outer container centering and spacing the UI. */
+  max-width: 1600px;       /* Cap width on very large screens. */
+  margin: 0 auto;          /* Center horizontally. */
+  padding: 16px 20px 28px; /* Inner outer-edge padding. */
+  display: flex;           /* Stack page sections vertically. */
+  flex-direction: column;  /* Vertical flex direction. */
   gap: 16px;               /* Consistent 16px gap between sections. */
-}  /* End app-shell layout. */
+}  /* End app-shell. */
 
-.topbar {  /* Header bar across the top of the screen. */
-  display: flex;           /* Lay out brand on left and buttons on right. */
-  flex-wrap: wrap;         /* Allow wrapping on smaller screens. */
-  justify-content: space-between;  /* Push brand and actions to opposite ends. */
-  align-items: center;     /* Vertically center header contents. */
-  gap: 14px;               /* Space between wrapped items. */
-  background: var(--panel);  /* Dark panel background. */
-  border: 1px solid var(--border);  /* Crisp border around header. */
-  border-radius: 12px;     /* Rounded panel corners. */
+.topbar {  /* Header bar across top of screen. */
+  display: flex;           /* Lay out title left and controls right. */
+  flex-wrap: wrap;         /* Wrap cleanly on narrower displays. */
+  justify-content: space-between;  /* Push left and right groups apart. */
+  align-items: center;     /* Vertically center header items. */
+  gap: 14px;               /* Spacing when wrapped. */
+  background: var(--panel);  /* Dark header background. */
+  border: 1px solid var(--border);  /* Crisp outline. */
+  border-radius: 12px;     /* Rounded corners. */
   padding: 14px 18px;      /* Inner header padding. */
-}  /* End topbar styles. */
+}  /* End topbar. */
 
-.brand {  /* Left header group holding dot, title, and disclaimer. */
-  display: flex;           /* Place indicator dot beside text block. */
-  align-items: center;     /* Vertically center dot with title block. */
-  gap: 14px;               /* Gap between dot and title. */
-}  /* End brand group. */
+.brand {  /* Left header group holding live dot, title, and disclaimer. */
+  display: flex;           /* Place dot beside title block. */
+  align-items: center;     /* Vertically center dot. */
+  gap: 14px;               /* Space between dot and text. */
+}  /* End brand. */
 
-.brand-dot {  /* Circular live status indicator dot. */
-  width: 14px;             /* Circle diameter width. */
-  height: 14px;            /* Circle diameter height. */
-  border-radius: 50%;      /* Makes square div a circle. */
-  background: #64748b;     /* Gray color when camera is stopped. */
-  flex-shrink: 0;          /* Prevent dot from squishing on narrow screens. */
-}  /* End brand-dot base style. */
+.brand-dot {  /* Circular live status dot. */
+  width: 14px;             /* Circle width. */
+  height: 14px;            /* Circle height. */
+  border-radius: 50%;      /* Round circle shape. */
+  background: #64748b;     /* Gray when stopped. */
+  flex-shrink: 0;          /* Prevent shrinking. */
+}  /* End brand-dot. */
 
-.brand-dot.live {  /* Applied via JS when camera is running. */
-  background: var(--green-bright);          /* Bright green active fill. */
-  box-shadow: 0 0 12px var(--green-bright); /* Subtle green glow effect. */
-}  /* End live dot style. */
+.brand-dot.live {  /* Active green dot when camera is live. */
+  background: var(--green-bright);          /* Bright green fill. */
+  box-shadow: 0 0 12px var(--green-bright); /* Glowing active indicator. */
+}  /* End live dot. */
 
-.brand h1 {  /* Main control-room title text. */
-  margin: 0;               /* Remove default heading margins. */
-  font-size: 1.35rem;      /* Prominent header font size. */
-  letter-spacing: 0.05em;  /* Slight spacing for industrial readability. */
-}  /* End brand h1 style. */
+.brand h1 {  /* Main control-room title. */
+  margin: 0;               /* Remove default h1 margins. */
+  font-size: 1.35rem;      /* Prominent title size. */
+  letter-spacing: 0.05em;  /* Crisp uppercase tracking. */
+}  /* End brand h1. */
 
-.disclaimer {  /* Visual-guess-only notice directly under title. */
-  margin: 2px 0 0;         /* Small top gap below title. */
+.disclaimer {  /* Demo-only and hidden-objects notice under the title. */
+  margin: 2px 0 0;         /* Small gap under h1. */
   color: #fde047;          /* High-visibility yellow warning text. */
-  font-size: 0.92rem;      /* Slightly smaller than main title. */
-  font-weight: 600;        /* Semi-bold so operators notice it. */
-}  /* End disclaimer style. */
+  font-size: 0.92rem;      /* Readable subtext size. */
+  font-weight: 700;        /* Bold so operators clearly see it is a demo. */
+}  /* End disclaimer. */
 
 .topbar-actions {  /* Right header group with model badge and Start/Stop buttons. */
-  display: flex;           /* Arrange badge and buttons horizontally. */
-  align-items: center;     /* Align items vertically. */
-  gap: 10px;               /* Space between badge and buttons. */
-  flex-wrap: wrap;         /* Wrap cleanly on small screens. */
+  display: flex;           /* Horizontal layout. */
+  align-items: center;     /* Vertical alignment. */
+  gap: 10px;               /* Space between controls. */
+  flex-wrap: wrap;         /* Wrap on small screens. */
 }  /* End topbar actions. */
 
-.pill {  /* Rounded badge showing model readiness status. */
-  background: var(--panel-2);       /* Secondary dark fill. */
-  border: 1px solid var(--border);  /* Subtle outline. */
-  border-radius: 999px;    /* Full pill-shaped rounded ends. */
-  padding: 8px 14px;       /* Inner pill spacing. */
-  font-size: 0.88rem;      /* Compact badge text size. */
-  color: var(--muted);     /* Soft gray text color. */
-}  /* End pill badge style. */
+.pill {  /* Model status badge pill. */
+  background: var(--panel-2);       /* Inner dark fill. */
+  border: 1px solid var(--border);  /* Subtle border. */
+  border-radius: 999px;    /* Pill ends. */
+  padding: 8px 14px;       /* Inner spacing. */
+  font-size: 0.88rem;      /* Compact text. */
+  color: var(--muted);     /* Muted gray text. */
+}  /* End pill. */
 
-.btn {  /* Shared base styling for Start, Stop, and Download CSV buttons. */
-  border: none;            /* Remove default browser button border. */
+.btn {  /* Shared button base style. */
+  border: none;            /* Remove default border. */
   border-radius: 8px;      /* Rounded button corners. */
-  padding: 11px 22px;      /* Generous click/tap padding. */
-  font-size: 1rem;         /* Readable button label size. */
-  font-weight: 700;        /* Bold button text. */
-  cursor: pointer;         /* Show pointer hand on hover. */
-  text-decoration: none;   /* Remove underline when used on <a> CSV link. */
-  display: inline-flex;    /* Center button contents cleanly. */
+  padding: 11px 22px;      /* Clickable button size. */
+  font-size: 1rem;         /* Clear button text. */
+  font-weight: 700;        /* Bold label. */
+  cursor: pointer;         /* Pointer cursor on hover. */
+  text-decoration: none;   /* Remove link underline on Download CSV. */
+  display: inline-flex;    /* Center button contents. */
   align-items: center;     /* Vertical centering. */
   justify-content: center; /* Horizontal centering. */
-  transition: opacity 0.15s ease, transform 0.05s ease;  /* Smooth disabled fade and click press. */
-}  /* End shared button styles. */
+  transition: opacity 0.15s ease, transform 0.05s ease;  /* Smooth hover/disabled feedback. */
+}  /* End btn base. */
 
-.btn:active:not(:disabled) {  /* Slight press-down effect while clicking an enabled button. */
-  transform: translateY(1px);  /* Moves button down 1px on click. */
-}  /* End active button feedback. */
+.btn:active:not(:disabled) {  /* Press feedback when clicking an enabled button. */
+  transform: translateY(1px);  /* Slight 1px press effect. */
+}  /* End active press. */
 
-.btn:disabled {  /* Visual cue when Start or Stop is inactive. */
-  opacity: 0.4;            /* Dim disabled button. */
-  cursor: not-allowed;     /* Show blocked cursor on hover. */
-}  /* End disabled button style. */
+.btn:disabled {  /* Disabled state for inactive buttons. */
+  opacity: 0.4;            /* Faded look. */
+  cursor: not-allowed;     /* Blocked cursor. */
+}  /* End disabled button. */
 
-.btn-start {  /* Green Start camera button. */
-  background: var(--green);  /* Solid green background. */
-  color: #ffffff;          /* White text for strong contrast. */
-}  /* End Start button style. */
+.btn-start {  /* Green Start button. */
+  background: var(--green);  /* Solid green fill. */
+  color: #ffffff;          /* White text. */
+}  /* End Start button. */
 
-.btn-stop {  /* Red Stop camera button. */
-  background: var(--red);  /* Solid red background. */
-  color: #ffffff;          /* White text for strong contrast. */
-}  /* End Stop button style. */
+.btn-stop {  /* Red Stop button. */
+  background: var(--red);  /* Solid red fill. */
+  color: #ffffff;          /* White text. */
+}  /* End Stop button. */
 
-.btn-csv {  /* Blue CSV export button in history panel. */
-  background: #2563eb;     /* Blue accent distinguishing export action. */
-  color: #ffffff;          /* White button text. */
-  font-size: 0.92rem;      /* Slightly more compact than Start/Stop. */
-  padding: 9px 16px;       /* Compact button padding. */
-}  /* End CSV button style. */
+.btn-csv {  /* Blue CSV download button. */
+  background: #2563eb;     /* Blue fill. */
+  color: #ffffff;          /* White text. */
+  font-size: 0.92rem;      /* Slightly smaller font. */
+  padding: 9px 16px;       /* Compact padding. */
+}  /* End CSV button. */
 
-.alert-banner {  /* Full-width error banner for camera/model failures. */
-  background: #3f1518;     /* Dark red error tint. */
+.btn-confirm {  /* Green Confirm operator choice button. */
+  background: var(--green);  /* Green confirmation color. */
+  color: #ffffff;          /* White text. */
+  padding: 8px 14px;       /* Compact action padding. */
+  font-size: 0.9rem;       /* Clear action text. */
+}  /* End Confirm button. */
+
+.btn-dismiss {  /* Slate Dismiss operator choice button. */
+  background: #334155;     /* Neutral slate color. */
+  color: #f8fafc;          /* Light readable text. */
+  padding: 8px 14px;       /* Compact action padding. */
+  font-size: 0.9rem;       /* Clear action text. */
+  border: 1px solid #475569;  /* Subtle outline. */
+}  /* End Dismiss button. */
+
+.btn-sm {  /* Extra-compact button size for inline table rows. */
+  padding: 5px 10px;       /* Tighter padding inside table cells. */
+  font-size: 0.82rem;      /* Smaller table button font. */
+}  /* End small button modifier. */
+
+.alert-banner {  /* Full-width banner for camera or model errors. */
+  background: #3f1518;     /* Dark red tint. */
   border: 1px solid var(--red-bright);  /* Bright red border. */
-  color: #fecaca;          /* Light pink-red readable text. */
-  border-radius: 10px;     /* Rounded alert box corners. */
-  padding: 12px 16px;      /* Comfortable alert padding. */
-  font-weight: 600;        /* Bold warning message. */
-}  /* End error alert banner. */
+  color: #fecaca;          /* Light red text. */
+  border-radius: 10px;     /* Rounded corners. */
+  padding: 12px 16px;      /* Inner spacing. */
+  font-weight: 600;        /* Semi-bold warning. */
+}  /* End alert banner. */
 
-.alert-banner.warn {  /* Yellow warning variant used during RTSP reconnect attempts. */
+.alert-banner.warn {  /* Yellow warning variant for RTSP reconnect attempts. */
   background: #3b2f0b;     /* Dark amber tint. */
-  border-color: var(--yellow);  /* Yellow warning border. */
-  color: #fef08a;          /* Light yellow readable text. */
-}  /* End warning alert variant. */
+  border-color: var(--yellow);  /* Yellow border. */
+  color: #fef08a;          /* Light yellow text. */
+}  /* End warning banner. */
 
-.hidden {  /* Utility class toggled by JavaScript to hide elements. */
-  display: none !important;  /* Completely removes element from layout when hidden. */
-}  /* End hidden utility class. */
+.hidden {  /* Utility class toggled by JavaScript. */
+  display: none !important;  /* Hides element completely from layout. */
+}  /* End hidden class. */
 
-.control-grid {  /* Two-column layout: large video left, status + settings right. */
+.control-grid {  /* Two-column main layout: large video left, controls right. */
   display: grid;           /* Enable CSS Grid. */
-  grid-template-columns: minmax(0, 1.85fr) minmax(330px, 1fr);  /* ~65% video left, ~35% sidebar right. */
-  gap: 16px;               /* Space between columns. */
-  align-items: start;      /* Align top edges of both columns. */
-}  /* End control-grid layout. */
+  grid-template-columns: minmax(0, 1.85fr) minmax(340px, 1fr);  /* ~65% video left, ~35% status/settings right. */
+  gap: 16px;               /* Gap between columns. */
+  align-items: start;      /* Align panel tops. */
+}  /* End control-grid. */
 
-.panel {  /* Shared card styling for video, status, settings, and history panels. */
+.panel {  /* Shared panel card styling. */
   background: var(--panel);  /* Dark card surface. */
-  border: 1px solid var(--border);  /* Subtle panel outline. */
-  border-radius: 12px;     /* Rounded panel corners. */
-  padding: 16px;           /* Inner panel padding. */
-}  /* End panel base style. */
+  border: 1px solid var(--border);  /* Crisp border. */
+  border-radius: 12px;     /* Rounded corners. */
+  padding: 16px;           /* Inner spacing. */
+}  /* End panel. */
 
-.panel-header {  /* Flex row used at the top of video and history panels. */
-  display: flex;           /* Place title left and metadata/button right. */
-  justify-content: space-between;  /* Push left and right groups apart. */
-  align-items: center;     /* Vertically center header row. */
-  gap: 12px;               /* Space if wrapped. */
-  margin-bottom: 12px;     /* Space below header before panel body. */
-  flex-wrap: wrap;         /* Wrap cleanly on narrower windows. */
-}  /* End panel header style. */
+.panel-header {  /* Header row inside video and history panels. */
+  display: flex;           /* Left title, right actions/meta. */
+  justify-content: space-between;  /* Spread apart. */
+  align-items: center;     /* Vertical alignment. */
+  gap: 12px;               /* Wrapped gap. */
+  margin-bottom: 12px;     /* Space below header. */
+  flex-wrap: wrap;         /* Wrap cleanly on smaller screens. */
+}  /* End panel header. */
 
-.panel-header h2,          /* Small uppercase section title inside panel headers. */
-.settings-panel h2 {       /* Same style for Settings panel title. */
-  margin: 0;               /* Remove default h2 margins. */
-  font-size: 0.95rem;      /* Compact section heading size. */
-  letter-spacing: 0.08em;  /* Wide tracking for control-room look. */
+.panel-header h2,          /* Section heading in panel headers. */
+.settings-panel h2 {       /* Section heading in settings panel. */
+  margin: 0;               /* Remove default margins. */
+  font-size: 0.95rem;      /* Compact heading size. */
+  letter-spacing: 0.08em;  /* Control-room uppercase tracking. */
   color: var(--muted);     /* Muted slate heading color. */
-}  /* End section heading style. */
+}  /* End h2 styles. */
 
-.video-meta {  /* Resolution and source tags above the video player. */
-  display: flex;           /* Arrange tags side by side. */
-  gap: 14px;               /* Space between resolution and source text. */
+.video-meta {  /* Resolution and masked source tags above video. */
+  display: flex;           /* Place tags side by side. */
+  gap: 14px;               /* Space between tags. */
   font-size: 0.88rem;      /* Compact metadata size. */
-  color: var(--muted);     /* Muted slate text color. */
-  font-variant-numeric: tabular-nums;  /* Keep numbers aligned without jittering as values update. */
-}  /* End video metadata row. */
+  color: var(--muted);     /* Muted slate text. */
+  font-variant-numeric: tabular-nums;  /* Keep numbers aligned cleanly. */
+}  /* End video-meta. */
 
-.video-stage {  /* 16:9 frame holding the live video stream or stopped screen. */
-  position: relative;      /* Positioning anchor for child content. */
-  width: 100%;             /* Fill full width of left video panel. */
-  aspect-ratio: 16 / 9;    /* Maintain 16:9 widescreen ratio matching 1280x720. */
-  background: #04070c;     /* Near-black cinema frame background. */
-  border: 1px solid var(--border);  /* Crisp border around video area. */
-  border-radius: 10px;     /* Rounded video frame corners. */
-  overflow: hidden;        /* Clip video corners cleanly inside radius. */
-  display: flex;           /* Center placeholder text when stopped. */
+.video-stage {  /* 16:9 dark box holding live MJPEG stream or placeholder. */
+  position: relative;      /* Positioning anchor. */
+  width: 100%;             /* Full panel width. */
+  aspect-ratio: 16 / 9;    /* Maintain 16:9 aspect ratio for 1280x720. */
+  background: #04070c;     /* Deep black background. */
+  border: 1px solid var(--border);  /* Crisp frame border. */
+  border-radius: 10px;     /* Rounded frame corners. */
+  overflow: hidden;        /* Clip stream cleanly to border radius. */
+  display: flex;           /* Center stopped placeholder. */
   align-items: center;     /* Vertical centering. */
   justify-content: center; /* Horizontal centering. */
-}  /* End video-stage box. */
+}  /* End video-stage. */
 
-.video-img {  /* Live MJPEG <img> element inside video-stage. */
-  width: 100%;             /* Scale to stage width. */
-  height: 100%;            /* Scale to stage height. */
-  object-fit: contain;     /* Show entire camera frame without cropping edges. */
-  display: block;          /* Remove inline image bottom gap. */
-}  /* End video-img style. */
+.video-img {  /* Live MJPEG image inside video-stage. */
+  width: 100%;             /* Fill container width. */
+  height: 100%;            /* Fill container height. */
+  object-fit: contain;     /* Show full frame without cropping. */
+  display: block;          /* Remove inline image gap. */
+}  /* End video-img. */
 
-.video-placeholder {  /* Standby message box shown when camera is stopped. */
-  text-align: center;      /* Center text horizontally. */
-  color: var(--muted);     /* Soft slate instructions. */
-  padding: 24px;           /* Inner breathing room. */
-}  /* End placeholder container. */
+.video-placeholder {  /* Stopped camera standby text box. */
+  text-align: center;      /* Center text. */
+  color: var(--muted);     /* Muted slate text. */
+  padding: 24px;           /* Inner spacing. */
+}  /* End video-placeholder. */
 
-.placeholder-title {  /* "CAMERA STOPPED" title inside video box. */
+.placeholder-title {  /* "CAMERA STOPPED" headline. */
   font-size: 1.6rem;       /* Large readable standby heading. */
   font-weight: 800;        /* Extra-bold text. */
   color: #cbd5e1;          /* Light gray contrast text. */
-  letter-spacing: 0.06em;  /* Wide letter spacing. */
-  margin-bottom: 6px;      /* Gap above instruction text. */
-}  /* End placeholder title. */
+  letter-spacing: 0.06em;  /* Wide tracking. */
+  margin-bottom: 6px;      /* Gap above instructions. */
+}  /* End placeholder-title. */
 
 .right-column {  /* Sidebar stacking status panel above settings panel. */
-  display: flex;           /* Flex column stack. */
+  display: flex;           /* Flex column layout. */
   flex-direction: column;  /* Vertical stacking. */
-  gap: 16px;               /* 16px gap between status and settings panels. */
-}  /* End right-column layout. */
+  gap: 16px;               /* Gap between panels. */
+}  /* End right-column. */
 
-.status-card {  /* Big color-coded detection card readable from across a room. */
+.status-card {  /* Big color-coded status card readable from a distance. */
   border-radius: 12px;     /* Rounded card corners. */
-  padding: 22px 18px;      /* Generous padding around large result text. */
-  text-align: center;      /* Center result, score, and bar. */
-  border: 2px solid transparent;  /* Thick border colored per state below. */
-  margin-bottom: 14px;     /* Gap before the 2x2 metrics grid. */
-  transition: background-color 0.2s ease, border-color 0.2s ease;  /* Smooth color changes when result updates. */
-}  /* End base status-card style. */
+  padding: 20px 18px;      /* Generous inner spacing. */
+  text-align: center;      /* Center headline, object name, and score bar. */
+  border: 2px solid transparent;  /* Thick state-colored border. */
+  margin-bottom: 14px;     /* Space below card. */
+  transition: background-color 0.2s ease, border-color 0.2s ease;  /* Smooth state transitions. */
+}  /* End status-card base. */
 
-.state-iron {  /* Green theme when IRON / STEEL is confirmed. */
-  background: #14532d;     /* Deep green card background. */
-  border-color: var(--green-bright);  /* Bright green highlight border. */
+.state-check {  /* Red alert theme for CHECK OBJECT (gas cylinder, tyre, sealed container). */
+  background: #7f1d1d;     /* Deep red alert fill. */
+  border-color: var(--red-bright);  /* Bright red border. */
   color: #ffffff;          /* High-contrast white text. */
-}  /* End IRON / STEEL state style. */
+}  /* End CHECK OBJECT state. */
 
-.state-not-iron {  /* Red theme when NOT IRON is confirmed. */
-  background: #7f1d1d;     /* Deep red card background. */
-  border-color: var(--red-bright);  /* Bright red highlight border. */
+.state-clear {  /* Green theme for CLEAR (normal metal scrap or empty background). */
+  background: #14532d;     /* Deep green fill. */
+  border-color: var(--green-bright);  /* Bright green border. */
   color: #ffffff;          /* High-contrast white text. */
-}  /* End NOT IRON state style. */
+}  /* End CLEAR state. */
 
-.state-not-sure {  /* Yellow theme when model score is below threshold or starting. */
-  background: #ca8a04;     /* Amber-yellow card background. */
+.state-not-sure {  /* Yellow theme for NOT SURE. */
+  background: #ca8a04;     /* Amber-yellow fill. */
   border-color: #fde047;   /* Bright yellow border. */
-  color: #111827;          /* Dark text for strong contrast on yellow. */
-}  /* End NOT SURE state style. */
+  color: #111827;          /* High-contrast dark text on yellow. */
+}  /* End NOT SURE state. */
 
-.state-stopped {  /* Neutral theme when detection is stopped. */
-  background: var(--slate);  /* Dark slate card background. */
-  border-color: #334155;   /* Muted slate border. */
-  color: #e2e8f0;          /* Light gray-white text. */
-}  /* End STOPPED state style. */
+.state-stopped {  /* Neutral dark slate theme when stopped. */
+  background: var(--slate);  /* Slate card fill. */
+  border-color: #334155;   /* Slate border. */
+  color: #e2e8f0;          /* Light gray text. */
+}  /* End STOPPED state. */
 
-.status-caption {  /* Small "DETECTION RESULT" heading inside status card. */
-  font-size: 0.8rem;       /* Small label size. */
-  font-weight: 700;        /* Bold uppercase text. */
+.status-caption {  /* Small uppercase label above result. */
+  font-size: 0.8rem;       /* Compact font size. */
+  font-weight: 700;        /* Bold text. */
   letter-spacing: 0.12em;  /* Wide tracking. */
-  opacity: 0.85;           /* Slightly softer than main result. */
-}  /* End status caption. */
+  opacity: 0.85;           /* Slightly muted relative to headline. */
+}  /* End status-caption. */
 
-.status-label {  /* Huge primary result text (IRON / STEEL, NOT IRON, NOT SURE, STOPPED). */
-  font-size: clamp(2rem, 3.2vw, 2.9rem);  /* Responsive giant font size readable from a distance. */
+.status-label {  /* Large main result text (CHECK OBJECT / CLEAR / NOT SURE / STOPPED). */
+  font-size: clamp(1.9rem, 3vw, 2.7rem);  /* Huge responsive font readable across room. */
   font-weight: 900;        /* Heaviest font weight. */
-  letter-spacing: 0.04em;  /* Slight spacing between letters. */
-  margin: 6px 0;           /* Vertical breathing room. */
+  letter-spacing: 0.04em;  /* Slight tracking. */
+  margin: 6px 0 4px;       /* Vertical margins. */
   line-height: 1.1;        /* Tight single-line height. */
-}  /* End status label. */
+}  /* End status-label. */
 
-.status-score {  /* "Model Score: XX%" line inside status card. */
-  font-size: 1.35rem;      /* Large readable percentage readout. */
-  font-weight: 700;        /* Bold font. */
-  font-variant-numeric: tabular-nums;  /* Prevents horizontal jumping as digits change. */
-}  /* End status score. */
+.status-object {  /* Prominent detected object name shown below CHECK OBJECT or CLEAR. */
+  font-size: 1.25rem;      /* Large object badge text. */
+  font-weight: 800;        /* Bold category name. */
+  letter-spacing: 0.05em;  /* Clean uppercase spacing. */
+  background: rgba(0, 0, 0, 0.28);  /* Subtle dark pill behind object name. */
+  display: inline-block;   /* Tight pill width around object text. */
+  padding: 4px 12px;       /* Inner pill spacing. */
+  border-radius: 999px;    /* Pill ends. */
+  margin-bottom: 6px;      /* Gap before score readout. */
+}  /* End status-object. */
 
-.score-track {  /* Horizontal bar container behind confidence fill and threshold line. */
-  position: relative;      /* Allows threshold marker to be positioned at exact %. */
-  height: 10px;            /* Bar thickness. */
-  background: rgba(0, 0, 0, 0.35);  /* Semi-transparent dark track background. */
-  border-radius: 999px;    /* Pill-shaped bar ends. */
-  margin: 12px 0 8px;      /* Vertical spacing inside status card. */
-  overflow: visible;       /* Lets threshold tick stick slightly above/below bar. */
-}  /* End score track. */
+.status-score {  /* Model score percentage readout inside status card. */
+  font-size: 1.25rem;      /* Clear large readout. */
+  font-weight: 700;        /* Bold text. */
+  font-variant-numeric: tabular-nums;  /* Fixed-width numbers. */
+}  /* End status-score. */
 
-.score-fill {  /* Filled inner bar showing current confidence score %. */
-  height: 100%;            /* Match track height. */
-  background: currentColor;  /* Uses card text color (white or dark) for clean contrast. */
+.score-track {  /* Horizontal progress bar track. */
+  position: relative;      /* Anchor for threshold marker. */
+  height: 10px;            /* Bar height. */
+  background: rgba(0, 0, 0, 0.35);  /* Dark translucent track. */
   border-radius: 999px;    /* Rounded bar ends. */
-  transition: width 0.2s ease;  /* Smooth width animation between checks. */
-}  /* End score fill bar. */
+  margin: 12px 0 8px;      /* Vertical spacing. */
+  overflow: visible;       /* Let threshold tick extend slightly past bar. */
+}  /* End score-track. */
 
-.threshold-mark {  /* Vertical white tick showing where Minimum Score slider sits. */
-  position: absolute;      /* Positioned horizontally via JS "left: XX%". */
-  top: -4px;               /* Extends 4px above track. */
-  bottom: -4px;            /* Extends 4px below track. */
+.score-fill {  /* Filled inner bar showing current score %. */
+  height: 100%;            /* Match track height. */
+  background: currentColor;  /* Inherit card text color for clean contrast. */
+  border-radius: 999px;    /* Rounded ends. */
+  transition: width 0.2s ease;  /* Smooth animation. */
+}  /* End score-fill. */
+
+.threshold-mark {  /* White tick showing Minimum Score slider threshold. */
+  position: absolute;      /* Positioned at left: XX% via JS. */
+  top: -4px;               /* Extend above bar. */
+  bottom: -4px;            /* Extend below bar. */
   width: 3px;              /* Marker line width. */
-  background: #ffffff;     /* Crisp white marker line. */
-  border-radius: 2px;      /* Slightly rounded tick ends. */
-}  /* End threshold marker. */
+  background: #ffffff;     /* White marker line. */
+  border-radius: 2px;      /* Slightly rounded tips. */
+}  /* End threshold-mark. */
 
-.status-note {  /* Small reminder at bottom of status card. */
-  font-size: 0.84rem;      /* Compact footer font. */
+.status-note {  /* Safety reminder at bottom of status card. */
+  font-size: 0.82rem;      /* Compact text. */
   font-weight: 600;        /* Semi-bold readability. */
-  opacity: 0.9;            /* Slightly muted relative to main label. */
-}  /* End status note. */
+  opacity: 0.92;           /* Clear visibility. */
+}  /* End status-note. */
 
-.metrics-grid {  /* 2-column grid for FPS, Model Check ms, and Camera Status tiles. */
+.operator-bar {  /* Action card for confirming or dismissing the latest pending alert. */
+  background: #1f1722;     /* Distinct dark alert-review tint. */
+  border: 1px solid #f59e0b;  /* Amber outline drawing operator attention. */
+  border-radius: 10px;     /* Rounded corners. */
+  padding: 12px 14px;      /* Inner spacing. */
+  margin-bottom: 14px;     /* Space above telemetry tiles. */
+  display: flex;           /* Place text left and buttons right. */
+  flex-wrap: wrap;         /* Wrap cleanly on narrower sidebars. */
+  justify-content: space-between;  /* Spread text and buttons. */
+  align-items: center;     /* Vertical centering. */
+  gap: 10px;               /* Gap between text and buttons. */
+}  /* End operator-bar. */
+
+.operator-info {  /* Left block inside operator-bar. */
+  display: flex;           /* Stack kicker above alert name. */
+  flex-direction: column;  /* Vertical stack. */
+  gap: 2px;                /* Small gap. */
+}  /* End operator-info. */
+
+.operator-kicker {  /* Small uppercase label above latest pending alert name. */
+  font-size: 0.72rem;      /* Compact label. */
+  font-weight: 800;        /* Bold text. */
+  letter-spacing: 0.09em;  /* Wide tracking. */
+  color: #fbbf24;          /* Amber highlight. */
+}  /* End operator-kicker. */
+
+.operator-buttons {  /* Wrapper around Confirm and Dismiss buttons. */
+  display: flex;           /* Side-by-side buttons. */
+  gap: 8px;                /* Space between Confirm and Dismiss. */
+}  /* End operator-buttons. */
+
+.metrics-grid {  /* 2x2 grid for FPS, model check time, and camera status. */
   display: grid;           /* Enable CSS Grid. */
-  grid-template-columns: repeat(2, minmax(0, 1fr));  /* Two equal-width columns. */
+  grid-template-columns: repeat(2, minmax(0, 1fr));  /* Two equal columns. */
   gap: 10px;               /* Gap between tiles. */
-}  /* End metrics grid. */
+}  /* End metrics-grid. */
 
-.metric-tile {  /* Individual telemetry box inside metrics-grid. */
-  background: var(--panel-2);       /* Secondary dark card fill. */
-  border: 1px solid var(--border);  /* Subtle tile outline. */
-  border-radius: 8px;      /* Rounded tile corners. */
-  padding: 10px 12px;      /* Inner tile padding. */
-  display: flex;           /* Stack metric label above metric value. */
-  flex-direction: column;  /* Vertical stacking. */
-  gap: 4px;                /* Small gap between label and number. */
-}  /* End metric tile. */
+.metric-tile {  /* Individual telemetry box. */
+  background: var(--panel-2);       /* Lighter dark card fill. */
+  border: 1px solid var(--border);  /* Subtle tile border. */
+  border-radius: 8px;      /* Rounded corners. */
+  padding: 10px 12px;      /* Inner spacing. */
+  display: flex;           /* Stack label over number. */
+  flex-direction: column;  /* Vertical direction. */
+  gap: 4px;                /* Space between label and value. */
+}  /* End metric-tile. */
 
-.metric-name {  /* Small uppercase label above each metric number. */
+.metric-name {  /* Small uppercase telemetry label. */
   font-size: 0.75rem;      /* Compact label size. */
   letter-spacing: 0.08em;  /* Wide tracking. */
-  color: var(--muted);     /* Muted gray label text. */
-}  /* End metric name. */
+  color: var(--muted);     /* Muted gray text. */
+}  /* End metric-name. */
 
-.metric-value {  /* Large numeric telemetry readout (FPS and ms). */
-  font-size: 1.35rem;      /* Easy-to-read number size. */
+.metric-value {  /* Numeric FPS or ms readout. */
+  font-size: 1.35rem;      /* Large readable digits. */
   font-weight: 800;        /* Bold digits. */
-  font-variant-numeric: tabular-nums;  /* Fixed-width digits prevent layout shift. */
-}  /* End metric value. */
+  font-variant-numeric: tabular-nums;  /* Fixed-width numbers. */
+}  /* End metric-value. */
 
-.metric-value.metric-text {  /* Modifier for text-based Camera Status tile. */
-  font-size: 0.98rem;      /* Slightly smaller font so status strings fit nicely. */
-  font-weight: 700;        /* Bold status text. */
-  word-break: break-word;  /* Wrap long status messages cleanly. */
-}  /* End text metric modifier. */
+.metric-value.metric-text {  /* Text modifier for Camera Status tile. */
+  font-size: 0.96rem;      /* Slightly smaller font for status sentences. */
+  font-weight: 700;        /* Bold text. */
+  word-break: break-word;  /* Wrap long RTSP/error messages cleanly. */
+}  /* End metric-text. */
 
-.device-line {  /* Small footer showing CPU or NVIDIA GPU under telemetry tiles. */
-  margin-top: 10px;        /* Space below tiles. */
-  font-size: 0.86rem;      /* Compact footer text. */
-  color: var(--muted);     /* Soft gray label color. */
-}  /* End device line. */
+.device-line {  /* Compute device footer line under tiles. */
+  margin-top: 10px;        /* Space above line. */
+  font-size: 0.86rem;      /* Compact text. */
+  color: var(--muted);     /* Muted gray text. */
+}  /* End device-line. */
 
-.settings-panel h2 {  /* Spacing under SETTINGS title. */
-  margin-bottom: 12px;     /* Gap before camera source label. */
-}  /* End settings h2 spacing. */
+.settings-panel h2 {  /* Margin below SETTINGS heading. */
+  margin-bottom: 12px;     /* Gap before camera input. */
+}  /* End settings h2. */
 
-.field-label {  /* Form label for Camera Source and Minimum Score inputs. */
-  display: block;          /* Put label on its own line above input. */
-  font-size: 0.9rem;       /* Clear label font size. */
-  font-weight: 600;        /* Semi-bold label text. */
-  margin-bottom: 6px;      /* Gap before input box. */
-}  /* End field label. */
+.field-label {  /* Form label above inputs. */
+  display: block;          /* Own line. */
+  font-size: 0.9rem;       /* Clear label font. */
+  font-weight: 600;        /* Semi-bold. */
+  margin-bottom: 6px;      /* Gap before input. */
+}  /* End field-label. */
 
-.text-input {  /* Camera Source text box styling. */
-  width: 100%;             /* Stretch across full panel width. */
-  background: #090e17;     /* Darker input well background. */
-  color: var(--text);      /* Light readable input text. */
-  border: 1px solid var(--border);  /* Subtle input border. */
-  border-radius: 8px;      /* Rounded input corners. */
-  padding: 10px 12px;      /* Comfortable inner text padding. */
-  font-size: 0.95rem;      /* Readable input text size. */
-}  /* End text input style. */
+.text-input {  /* Camera Source text box. */
+  width: 100%;             /* Full panel width. */
+  background: #090e17;     /* Darker input well. */
+  color: var(--text);      /* Light text. */
+  border: 1px solid var(--border);  /* Subtle outline. */
+  border-radius: 8px;      /* Rounded corners. */
+  padding: 10px 12px;      /* Comfortable text padding. */
+  font-size: 0.95rem;      /* Readable input size. */
+}  /* End text-input. */
 
-.text-input:disabled {  /* Dimmed appearance while camera is live so source cannot change mid-stream. */
-  opacity: 0.55;           /* Slightly faded input box. */
-}  /* End disabled input style. */
+.text-input:disabled {  /* Dimmed look when locked during live capture. */
+  opacity: 0.55;           /* Slightly faded. */
+}  /* End disabled input. */
 
-.field-hint {  /* Helper explanation text below inputs. */
-  margin: 6px 0 14px;      /* Small top gap, larger bottom gap before next setting. */
-  font-size: 0.82rem;      /* Smaller helper font size. */
-  color: var(--muted);     /* Soft gray helper text. */
-}  /* End field hint. */
+.field-hint {  /* Helper explanation under inputs. */
+  margin: 6px 0 14px;      /* Vertical spacing. */
+  font-size: 0.82rem;      /* Compact helper text. */
+  color: var(--muted);     /* Muted gray text. */
+}  /* End field-hint. */
 
-.slider-header {  /* Row holding Minimum Score label and numeric value. */
-  display: flex;           /* Place label left and readout right. */
-  justify-content: space-between;  /* Push label and number to opposite ends. */
-  align-items: center;     /* Vertically align both. */
-}  /* End slider header. */
+.slider-header {  /* Row with Minimum Score label and numeric value. */
+  display: flex;           /* Left label, right number. */
+  justify-content: space-between;  /* Spread apart. */
+  align-items: center;     /* Vertical alignment. */
+}  /* End slider-header. */
 
-.slider-value {  /* Green numeric readout next to Minimum Score slider. */
-  font-size: 1.05rem;      /* Clear value display. */
+.slider-value {  /* Green numeric readout next to slider. */
+  font-size: 1.05rem;      /* Clear value. */
   font-weight: 800;        /* Bold digits. */
   font-variant-numeric: tabular-nums;  /* Fixed-width digits. */
-  color: var(--green-bright);  /* Bright green highlight color. */
-}  /* End slider value readout. */
+  color: var(--green-bright);  /* Bright green highlight. */
+}  /* End slider-value. */
 
-.range-input {  /* HTML range slider styling. */
-  width: 100%;             /* Stretch slider across settings panel. */
-  accent-color: var(--green-bright);  /* Color the slider thumb and fill track green. */
-  cursor: pointer;         /* Pointer cursor on hover. */
-}  /* End range slider style. */
+.range-input {  /* Range slider styling. */
+  width: 100%;             /* Full width. */
+  accent-color: var(--green-bright);  /* Green slider thumb/track. */
+  cursor: pointer;         /* Pointer cursor. */
+}  /* End range-input. */
 
-.history-subtitle {  /* Subtitle under CONFIRMED IRON / STEEL HISTORY. */
-  margin: 2px 0 0;         /* Small gap below heading. */
-  font-size: 0.86rem;      /* Compact subtitle font size. */
+.history-subtitle {  /* Subtitle showing alert counts. */
+  margin: 2px 0 0;         /* Small top margin. */
+  font-size: 0.86rem;      /* Compact font. */
   color: var(--muted);     /* Muted gray text. */
-}  /* End history subtitle. */
+}  /* End history-subtitle. */
 
-.table-wrap {  /* Wrapper enabling horizontal scroll on narrow screens. */
-  overflow-x: auto;        /* Add horizontal scrollbar only when needed. */
-}  /* End table wrapper. */
+.table-wrap {  /* Horizontal scroll wrapper for wide tables. */
+  overflow-x: auto;        /* Scroll horizontally on small viewports. */
+}  /* End table-wrap. */
 
-.history-table {  /* Detection history table styling. */
-  width: 100%;             /* Stretch table across full panel width. */
-  border-collapse: collapse;  /* Merge adjacent cell borders cleanly. */
-  font-size: 0.95rem;      /* Comfortable table text size. */
-}  /* End history table base. */
+.history-table {  /* Alert history table. */
+  width: 100%;             /* Full width. */
+  border-collapse: collapse;  /* Clean cell borders. */
+  font-size: 0.94rem;      /* Readable table text. */
+}  /* End history-table. */
 
-.history-table th,         /* Shared cell spacing and row divider for header cells. */
-.history-table td {        /* Shared cell spacing and row divider for data cells. */
-  text-align: left;        /* Left-align cell contents. */
-  padding: 10px 12px;      /* Inner cell padding. */
-  border-bottom: 1px solid var(--border);  /* Thin horizontal line between rows. */
-  vertical-align: middle;  /* Vertically center text alongside thumbnail images. */
-}  /* End table cell rules. */
+.history-table th,         /* Table header cell padding/border. */
+.history-table td {        /* Table data cell padding/border. */
+  text-align: left;        /* Left-aligned text. */
+  padding: 10px 12px;      /* Inner cell spacing. */
+  border-bottom: 1px solid var(--border);  /* Row separator line. */
+  vertical-align: middle;  /* Center vertically alongside thumbnails. */
+}  /* End table cells. */
 
-.history-table th {  /* Column header styling. */
-  color: var(--muted);     /* Muted slate header text. */
-  font-size: 0.82rem;      /* Compact uppercase headers. */
-  letter-spacing: 0.06em;  /* Wide header tracking. */
-  text-transform: uppercase;  /* Force uppercase column titles. */
-}  /* End table header style. */
+.history-table th {  /* Table column header titles. */
+  color: var(--muted);     /* Muted gray headers. */
+  font-size: 0.8rem;       /* Compact uppercase headers. */
+  letter-spacing: 0.06em;  /* Wide tracking. */
+  text-transform: uppercase;  /* Uppercase labels. */
+}  /* End th style. */
 
-.thumb-btn {  /* Clickable button wrapping each snapshot thumbnail in the table. */
-  border: 1px solid var(--border);  /* Subtle frame around thumbnail. */
-  background: #04070c;     /* Dark background behind thumbnail. */
-  border-radius: 6px;      /* Slightly rounded thumbnail corners. */
-  padding: 0;              /* Remove default button padding. */
-  cursor: pointer;         /* Show pointer cursor to hint it opens full preview. */
+.thumb-btn {  /* Clickable snapshot thumbnail button. */
+  border: 1px solid var(--border);  /* Subtle thumbnail frame. */
+  background: #04070c;     /* Dark frame background. */
+  border-radius: 6px;      /* Rounded thumbnail corners. */
+  padding: 0;              /* No extra button padding. */
+  cursor: pointer;         /* Pointer cursor on hover. */
   overflow: hidden;        /* Clip image corners cleanly. */
-  display: inline-block;   /* Size button tightly to thumbnail image. */
-}  /* End thumbnail button. */
+  display: inline-block;   /* Tight fit around image. */
+}  /* End thumb-btn. */
 
-.thumb-img {  /* Thumbnail image size inside history row. */
-  width: 96px;             /* 16:9 thumbnail width. */
-  height: 54px;            /* 16:9 thumbnail height. */
-  object-fit: cover;       /* Fill thumbnail box cleanly without distortion. */
-  display: block;          /* Remove inline image whitespace below. */
-}  /* End thumbnail image. */
+.thumb-img {  /* Thumbnail dimensions in table row. */
+  width: 96px;             /* 16:9 width. */
+  height: 54px;            /* 16:9 height. */
+  object-fit: cover;       /* Fill thumbnail box cleanly. */
+  display: block;          /* Remove inline image gap. */
+}  /* End thumb-img. */
 
-.result-badge {  /* Green pill badge shown in the Result column of history table. */
-  display: inline-block;   /* Fit tightly around badge text. */
-  padding: 4px 10px;       /* Inner badge padding. */
-  border-radius: 999px;    /* Pill-shaped rounded ends. */
+.alert-badge {  /* Red pill badge for CHECK OBJECT object name in table. */
+  display: inline-block;   /* Tight pill size. */
+  padding: 4px 10px;       /* Inner badge spacing. */
+  border-radius: 999px;    /* Pill ends. */
   font-size: 0.82rem;      /* Compact badge font. */
-  font-weight: 800;        /* Bold label text. */
-  background: #14532d;     /* Dark green fill. */
-  color: #bbf7d0;          /* Light mint-green readable text. */
-  border: 1px solid var(--green-bright);  /* Bright green outline. */
-}  /* End history result badge. */
+  font-weight: 800;        /* Bold label. */
+  background: #7f1d1d;     /* Dark red fill. */
+  color: #fecaca;          /* Light red text. */
+  border: 1px solid var(--red-bright);  /* Bright red outline. */
+}  /* End alert-badge. */
 
-.empty-row {  /* Placeholder row shown when history is empty. */
-  text-align: center !important;  /* Center empty message across all columns. */
+.choice-badge {  /* Pill badge showing operator choice (Pending / Confirmed / Dismissed). */
+  display: inline-block;   /* Tight pill size. */
+  padding: 4px 10px;       /* Inner spacing. */
+  border-radius: 999px;    /* Pill ends. */
+  font-size: 0.8rem;       /* Compact text. */
+  font-weight: 800;        /* Bold text. */
+}  /* End choice-badge base. */
+
+.choice-pending {  /* Amber badge when awaiting operator review. */
+  background: #422006;     /* Dark amber fill. */
+  color: #fde68a;          /* Light amber text. */
+  border: 1px solid #f59e0b;  /* Amber border. */
+}  /* End choice-pending. */
+
+.choice-confirmed {  /* Green badge when operator clicked Confirm. */
+  background: #14532d;     /* Dark green fill. */
+  color: #bbf7d0;          /* Mint green text. */
+  border: 1px solid var(--green-bright);  /* Bright green border. */
+}  /* End choice-confirmed. */
+
+.choice-dismissed {  /* Slate badge when operator clicked Dismiss. */
+  background: #1e293b;     /* Dark slate fill. */
+  color: #cbd5e1;          /* Soft gray text. */
+  border: 1px solid #64748b;  /* Gray border. */
+}  /* End choice-dismissed. */
+
+.choice-time {  /* Small decision timestamp under operator choice badge. */
+  display: block;          /* Put on its own line below badge. */
+  font-size: 0.76rem;      /* Small muted timestamp. */
+  color: var(--muted);     /* Muted slate color. */
+  margin-top: 4px;         /* Small vertical gap. */
+}  /* End choice-time. */
+
+.row-actions {  /* Inline Confirm/Dismiss button wrapper in table cell. */
+  display: flex;           /* Place buttons side by side. */
+  gap: 6px;                /* Tight gap between Confirm and Dismiss. */
+}  /* End row-actions. */
+
+.empty-row {  /* Empty table message row. */
+  text-align: center !important;  /* Center message across table. */
   color: var(--muted);     /* Soft gray text. */
   padding: 20px !important;  /* Extra vertical breathing room. */
-}  /* End empty row style. */
+}  /* End empty-row. */
 
-.modal {  /* Full-screen dark backdrop for enlarged snapshot preview. */
-  position: fixed;         /* Stay pinned over entire viewport even if scrolled. */
-  inset: 0;                /* Stretch to top/right/bottom/left = 0. */
-  background: rgba(0, 0, 0, 0.82);  /* Semi-transparent black backdrop. */
-  display: flex;           /* Center modal dialog box. */
+.modal {  /* Full-screen dark overlay for enlarged snapshot preview. */
+  position: fixed;         /* Pin across entire viewport. */
+  inset: 0;                /* Fill top/right/bottom/left. */
+  background: rgba(0, 0, 0, 0.82);  /* Semi-transparent dark backdrop. */
+  display: flex;           /* Center modal dialog card. */
   align-items: center;     /* Vertical centering. */
   justify-content: center; /* Horizontal centering. */
-  padding: 20px;           /* Margin from viewport edges on small screens. */
-  z-index: 100;            /* Keep modal above all other page elements. */
-}  /* End modal backdrop. */
+  padding: 20px;           /* Margin from screen edges. */
+  z-index: 100;            /* Place above everything else. */
+}  /* End modal. */
 
-.modal-content {  /* Inner dialog card inside modal popup. */
-  background: var(--panel);  /* Dark panel background. */
+.modal-content {  /* Modal dialog container. */
+  background: var(--panel);  /* Dark card surface. */
   border: 1px solid var(--border);  /* Crisp border. */
-  border-radius: 12px;     /* Rounded dialog corners. */
-  padding: 14px;           /* Inner dialog padding. */
-  max-width: 960px;        /* Cap maximum image dialog width. */
-  width: 100%;             /* Shrink gracefully on smaller screens. */
-  text-align: right;       /* Align Close button to top-right. */
-}  /* End modal dialog card. */
+  border-radius: 12px;     /* Rounded corners. */
+  padding: 14px;           /* Inner spacing. */
+  max-width: 960px;        /* Max dialog width. */
+  width: 100%;             /* Shrink gracefully on small screens. */
+  text-align: right;       /* Align Close button top-right. */
+}  /* End modal-content. */
 
-.modal-content img {  /* Full-size snapshot image inside modal. */
-  width: 100%;             /* Fill dialog width. */
-  max-height: 75vh;        /* Keep image within 75% of screen height. */
-  object-fit: contain;     /* Preserve full snapshot aspect ratio. */
-  border-radius: 8px;      /* Rounded image corners. */
+.modal-content img {  /* Enlarged snapshot image inside modal. */
+  width: 100%;             /* Full dialog width. */
+  max-height: 75vh;        /* Keep within 75% of screen height. */
+  object-fit: contain;     /* Preserve full image proportions. */
+  border-radius: 8px;      /* Rounded corners. */
   margin-top: 10px;        /* Gap below Close button. */
-  display: block;          /* Remove inline bottom gap. */
-}  /* End modal image style. */
+  display: block;          /* Remove inline image gap. */
+}  /* End modal image. */
 
-.modal-caption {  /* Timestamp and score caption below modal image. */
-  text-align: left;        /* Left-align caption text. */
-  margin: 8px 0 0;         /* Small gap above caption. */
-  color: var(--muted);     /* Soft gray caption color. */
-  font-size: 0.92rem;      /* Readable caption font size. */
-}  /* End modal caption. */
+.modal-caption {  /* Caption below enlarged snapshot. */
+  text-align: left;        /* Left-align text. */
+  margin: 8px 0 0;         /* Top spacing. */
+  color: var(--muted);     /* Soft gray text. */
+  font-size: 0.92rem;      /* Clear caption size. */
+}  /* End modal-caption. */
 
-@media (max-width: 1040px) {  /* Responsive breakpoint for tablets or narrow windows. */
-  .control-grid {          /* Stack video and sidebar vertically instead of side by side. */
-    grid-template-columns: 1fr;  /* Switch to single-column layout. */
-  }                        /* End stacked grid rule. */
+@media (max-width: 1040px) {  /* Stack layout on tablets and narrow windows. */
+  .control-grid {          /* Collapse two columns to one column. */
+    grid-template-columns: 1fr;  /* Full-width stacked panels. */
+  }                        /* End grid rule. */
 }  /* End responsive media query. */
