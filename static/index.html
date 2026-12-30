@@ -1,174 +1,142 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Iron / Steel Detection Control Room</title>
-  <link rel="stylesheet" href="/static/style.css" />
-</head>
-<body>
-  <div class="app-shell">
-    <header class="topbar">
-      <div class="brand">
-        <span class="brand-dot" id="liveDot"></span>
-        <div>
-          <h1>IRON / STEEL DETECTION</h1>
-          <p class="disclaimer">
-            Guess from appearance only — does not test the material and cannot tell iron apart from steel.
-          </p>
-        </div>
-      </div>
+<!DOCTYPE html>  <!-- Declares HTML5 document type for the browser. -->
+<html lang="en">  <!-- Root HTML element with English language attribute. -->
+<head>  <!-- Metadata and stylesheet section (not shown directly on page). -->
+  <meta charset="UTF-8" />  <!-- Sets UTF-8 character encoding so symbols and dashes display properly. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />  <!-- Scales layout cleanly on different screen widths. -->
+  <title>Iron / Steel Detection Control Room</title>  <!-- Text shown in the browser tab title. -->
+  <link rel="stylesheet" href="/static/style.css" />  <!-- Loads the dark control-room CSS file from FastAPI /static. -->
+</head>  <!-- Closes the head section. -->
+<body>  <!-- Visible page body starts here. -->
+  <div class="app-shell">  <!-- Main outer container centering and spacing the whole dashboard. -->
+    <header class="topbar">  <!-- Top control-room header bar. -->
+      <div class="brand">  <!-- Left side of header holding live status dot, title, and disclaimer. -->
+        <span class="brand-dot" id="liveDot"></span>  <!-- Glowing green dot when camera is live, gray when stopped. -->
+        <div>  <!-- Wrapper for title and visual-guess disclaimer text. -->
+          <h1>IRON / STEEL DETECTION</h1>  <!-- Main dashboard heading. -->
+          <p class="disclaimer">Guess from appearance only — does not test the material and cannot tell iron apart from steel.</p>  <!-- Required on-screen disclaimer. -->
+        </div>  <!-- Closes title wrapper. -->
+      </div>  <!-- Closes brand container. -->
 
-      <div class="topbar-actions">
-        <div class="pill" id="modelBadge">Model: Loading...</div>
-        <button id="startBtn" class="btn btn-start" type="button">Start</button>
-        <button id="stopBtn" class="btn btn-stop" type="button" disabled>Stop</button>
-      </div>
-    </header>
+      <div class="topbar-actions">  <!-- Right side of header with model badge and Start/Stop buttons. -->
+        <div class="pill" id="modelBadge">Model: Loading...</div>  <!-- Shows CLIP loading/ready state and compute device. -->
+        <button id="startBtn" class="btn btn-start" type="button">Start</button>  <!-- Starts camera capture and CLIP detection. -->
+        <button id="stopBtn" class="btn btn-stop" type="button" disabled>Stop</button>  <!-- Stops capture and releases camera cleanly. -->
+      </div>  <!-- Closes topbar actions. -->
+    </header>  <!-- Closes top header bar. -->
 
-    <div id="alertBanner" class="alert-banner hidden" role="alert"></div>
+    <div id="alertBanner" class="alert-banner hidden" role="alert"></div>  <!-- Hidden banner shown only for camera errors or RTSP reconnects. -->
 
-    <main class="control-grid">
-      <!-- Left: Large Video Feed -->
-      <section class="panel video-panel">
-        <div class="panel-header">
-          <h2>LIVE CAMERA FEED</h2>
-          <div class="video-meta">
-            <span id="resolutionTag">Resolution: -</span>
-            <span id="sourceTag">Source: Laptop camera (0)</span>
-          </div>
-        </div>
+    <main class="control-grid">  <!-- Two-column main grid: large video on left, status/settings on right. -->
+      <section class="panel video-panel">  <!-- Left panel holding the live 16:9 camera feed. -->
+        <div class="panel-header">  <!-- Header row above the video frame. -->
+          <h2>LIVE CAMERA FEED</h2>  <!-- Section title for the video feed. -->
+          <div class="video-meta">  <!-- Live resolution and masked camera source tags. -->
+            <span id="resolutionTag">Resolution: -</span>  <!-- Updated dynamically with actual camera width x height. -->
+            <span id="sourceTag">Source: Laptop camera (0)</span>  <!-- Shows masked camera source (never RTSP password). -->
+          </div>  <!-- Closes video metadata tags. -->
+        </div>  <!-- Closes video panel header. -->
 
-        <div class="video-stage">
-          <img id="videoStream" class="video-img hidden" alt="Live camera stream with green detection box" />
-          <div id="videoPlaceholder" class="video-placeholder">
-            <div class="placeholder-title">CAMERA STOPPED</div>
-            <p>Check camera settings on the right and press <strong>Start</strong>.</p>
-          </div>
-        </div>
-      </section>
+        <div class="video-stage">  <!-- 16:9 dark box containing either the MJPEG stream or stopped placeholder. -->
+          <img id="videoStream" class="video-img hidden" alt="Live camera stream with green detection box" />  <!-- Browser displays /video_feed MJPEG stream here. -->
+          <div id="videoPlaceholder" class="video-placeholder">  <!-- Shown whenever camera is stopped. -->
+            <div class="placeholder-title">CAMERA STOPPED</div>  <!-- Standby headline inside the dark video box. -->
+            <p>Check camera settings on the right and press <strong>Start</strong>.</p>  <!-- Short user instruction. -->
+          </div>  <!-- Closes stopped placeholder. -->
+        </div>  <!-- Closes 16:9 video stage. -->
+      </section>  <!-- Closes left video panel. -->
 
-      <!-- Right: Big Status Card + Metrics + Settings -->
-      <aside class="right-column">
-        <section class="panel status-panel">
-          <div id="statusCard" class="status-card state-stopped">
-            <div class="status-caption">DETECTION RESULT</div>
-            <div id="statusLabel" class="status-label">STOPPED</div>
-            <div id="statusScore" class="status-score">Model Score: --</div>
-            <div class="score-track">
-              <div id="scoreFill" class="score-fill" style="width: 0%;"></div>
-              <div id="thresholdMark" class="threshold-mark" style="left: 70%;"></div>
-            </div>
-            <div class="status-note">Visual guess inside the green box only</div>
-          </div>
+      <aside class="right-column">  <!-- Right sidebar holding big status card, metrics, and settings. -->
+        <section class="panel status-panel">  <!-- Top-right panel for detection result and telemetry. -->
+          <div id="statusCard" class="status-card state-stopped">  <!-- Big color-coded card (green/red/yellow/slate). -->
+            <div class="status-caption">DETECTION RESULT</div>  <!-- Small uppercase label above main result. -->
+            <div id="statusLabel" class="status-label">STOPPED</div>  <!-- Large readable result: IRON / STEEL, NOT IRON, NOT SURE, or STOPPED. -->
+            <div id="statusScore" class="status-score">Model Score: --</div>  <!-- Shows latest CLIP confidence score percentage. -->
+            <div class="score-track">  <!-- Horizontal progress bar track showing score vs threshold. -->
+              <div id="scoreFill" class="score-fill" style="width: 0%;"></div>  <!-- Filled bar matching current model score %. -->
+              <div id="thresholdMark" class="threshold-mark" style="left: 70%;"></div>  <!-- White vertical line marking minimum score slider position. -->
+            </div>  <!-- Closes score bar track. -->
+            <div class="status-note">Visual guess inside the green box only</div>  <!-- Reminder under result card. -->
+          </div>  <!-- Closes big status card. -->
 
-          <div class="metrics-grid">
-            <div class="metric-tile">
-              <span class="metric-name">CAMERA FPS</span>
-              <span id="cameraFps" class="metric-value">0.0</span>
-            </div>
-            <div class="metric-tile">
-              <span class="metric-name">STREAM FPS</span>
-              <span id="streamFps" class="metric-value">0.0</span>
-            </div>
-            <div class="metric-tile">
-              <span class="metric-name">MODEL CHECK</span>
-              <span id="modelMs" class="metric-value">0.0 ms</span>
-            </div>
-            <div class="metric-tile">
-              <span class="metric-name">CAMERA STATUS</span>
-              <span id="cameraStatus" class="metric-value metric-text">Stopped</span>
-            </div>
-          </div>
+          <div class="metrics-grid">  <!-- 2x2 grid showing real measured FPS, model latency, and camera status. -->
+            <div class="metric-tile">  <!-- Tile 1: Camera capture FPS. -->
+              <span class="metric-name">CAMERA FPS</span>  <!-- Label for raw camera read rate. -->
+              <span id="cameraFps" class="metric-value">0.0</span>  <!-- Live capture FPS number updated by app.js. -->
+            </div>  <!-- Closes Camera FPS tile. -->
+            <div class="metric-tile">  <!-- Tile 2: Browser MJPEG stream FPS. -->
+              <span class="metric-name">STREAM FPS</span>  <!-- Label for frames streamed over HTTP. -->
+              <span id="streamFps" class="metric-value">0.0</span>  <!-- Live stream FPS number updated by app.js. -->
+            </div>  <!-- Closes Stream FPS tile. -->
+            <div class="metric-tile">  <!-- Tile 3: CLIP inference latency per check. -->
+              <span class="metric-name">MODEL CHECK</span>  <!-- Label for model check duration. -->
+              <span id="modelMs" class="metric-value">0.0 ms</span>  <!-- Live check time in milliseconds. -->
+            </div>  <!-- Closes Model Check tile. -->
+            <div class="metric-tile">  <!-- Tile 4: Camera connection state. -->
+              <span class="metric-name">CAMERA STATUS</span>  <!-- Label for camera connection state. -->
+              <span id="cameraStatus" class="metric-value metric-text">Stopped</span>  <!-- Shows Stopped, Live (1280x720), Reconnecting, or Error. -->
+            </div>  <!-- Closes Camera Status tile. -->
+          </div>  <!-- Closes 2x2 metrics grid. -->
 
-          <div class="device-line">
-            Compute: <strong id="deviceLabel">Detecting...</strong>
-          </div>
-        </section>
+          <div class="device-line">  <!-- Footer line showing whether CPU or NVIDIA GPU is used. -->
+            Compute: <strong id="deviceLabel">Detecting...</strong>  <!-- Filled with "CPU" or "NVIDIA GPU (...)". -->
+          </div>  <!-- Closes compute device line. -->
+        </section>  <!-- Closes top-right status panel. -->
 
-        <section class="panel settings-panel">
-          <h2>SETTINGS</h2>
+        <section class="panel settings-panel">  <!-- Bottom-right panel for camera source and score threshold. -->
+          <h2>SETTINGS</h2>  <!-- Settings section heading. -->
 
-          <label class="field-label" for="sourceInput">
-            Camera Source (0 = laptop camera, or RTSP link)
-          </label>
-          <input
-            id="sourceInput"
-            class="text-input"
-            type="text"
-            value="0"
-            autocomplete="off"
-            spellcheck="false"
-            placeholder="0 or rtsp://user:password@ip:554/stream"
-          />
-          <p class="field-hint">
-            RTSP passwords stay in memory only and are never saved to disk or shown in logs.
-          </p>
+          <label class="field-label" for="sourceInput">Camera Source (0 = laptop camera, or RTSP link)</label>  <!-- Label linked to camera source text box. -->
+          <input id="sourceInput" class="text-input" type="text" value="0" autocomplete="off" spellcheck="false" placeholder="0 or rtsp://user:password@ip:554/stream" />  <!-- Input for camera index or RTSP URL; disabled while live. -->
+          <p class="field-hint">RTSP passwords stay in memory only and are never saved to disk or shown in logs.</p>  <!-- Security reminder under camera input. -->
 
-          <div class="slider-header">
-            <label class="field-label" for="thresholdSlider">Minimum Score</label>
-            <span id="thresholdValue" class="slider-value">0.70</span>
-          </div>
-          <input
-            id="thresholdSlider"
-            class="range-input"
-            type="range"
-            min="0.50"
-            max="0.95"
-            step="0.05"
-            value="0.70"
-          />
-          <p class="field-hint">
-            Result changes only after 3 matching checks in a row to prevent flicker.
-          </p>
-        </section>
-      </aside>
-    </main>
+          <div class="slider-header">  <!-- Row showing slider label on left and live number on right. -->
+            <label class="field-label" for="thresholdSlider">Minimum Score</label>  <!-- Label linked to minimum score slider. -->
+            <span id="thresholdValue" class="slider-value">0.70</span>  <!-- Live numeric readout of the slider value. -->
+          </div>  <!-- Closes slider header row. -->
+          <input id="thresholdSlider" class="range-input" type="range" min="0.50" max="0.95" step="0.05" value="0.70" />  <!-- Slider controlling minimum confidence needed (default 0.70). -->
+          <p class="field-hint">Result changes only after 3 matching checks in a row to prevent flicker.</p>  <!-- Explains anti-flicker streak rule. -->
+        </section>  <!-- Closes settings panel. -->
+      </aside>  <!-- Closes right sidebar column. -->
+    </main>  <!-- Closes main two-column grid. -->
 
-    <!-- Bottom: Confirmed Detection History -->
-    <section class="panel history-panel">
-      <div class="panel-header">
-        <div>
-          <h2>CONFIRMED IRON / STEEL HISTORY</h2>
-          <p class="history-subtitle">
-            Saves one snapshot per confirmed object (<span id="historyCount">0</span> saved this session)
-          </p>
-        </div>
-        <a id="downloadCsvBtn" class="btn btn-csv" href="/api/history.csv" download="iron_detection_history.csv">
-          Download CSV
-        </a>
-      </div>
+    <section class="panel history-panel">  <!-- Full-width bottom panel showing confirmed IRON / STEEL detections. -->
+      <div class="panel-header">  <!-- Header row with title on left and CSV download button on right. -->
+        <div>  <!-- Wrapper for history title and count subtitle. -->
+          <h2>CONFIRMED IRON / STEEL HISTORY</h2>  <!-- History section heading. -->
+          <p class="history-subtitle">Saves one snapshot per confirmed object (<span id="historyCount">0</span> saved this session)</p>  <!-- Live count of saved snapshots. -->
+        </div>  <!-- Closes history title wrapper. -->
+        <a id="downloadCsvBtn" class="btn btn-csv" href="/api/history.csv" download="iron_detection_history.csv">Download CSV</a>  <!-- Downloads session history as a CSV file. -->
+      </div>  <!-- Closes history header row. -->
 
-      <div class="table-wrap">
-        <table class="history-table">
-          <thead>
-            <tr>
-              <th>Snapshot</th>
-              <th>Time</th>
-              <th>Result</th>
-              <th>Model Score</th>
-              <th>Camera</th>
-            </tr>
-          </thead>
-          <tbody id="historyBody">
-            <tr>
-              <td colspan="5" class="empty-row">No confirmed IRON / STEEL snapshots saved yet.</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-  </div>
+      <div class="table-wrap">  <!-- Horizontal scroll container for narrow screens. -->
+        <table class="history-table">  <!-- Table displaying saved snapshot thumbnails and metadata. -->
+          <thead>  <!-- Table column header group. -->
+            <tr>  <!-- Header row. -->
+              <th>Snapshot</th>  <!-- Column 1: clickable JPEG thumbnail. -->
+              <th>Time</th>  <!-- Column 2: local date and time of detection. -->
+              <th>Result</th>  <!-- Column 3: confirmed label badge. -->
+              <th>Model Score</th>  <!-- Column 4: model score percentage. -->
+              <th>Camera</th>  <!-- Column 5: masked camera source. -->
+            </tr>  <!-- Closes table header row. -->
+          </thead>  <!-- Closes table header group. -->
+          <tbody id="historyBody">  <!-- Table body dynamically populated by renderHistory() in app.js. -->
+            <tr>  <!-- Initial empty-state row before any iron/steel detection is confirmed. -->
+              <td colspan="5" class="empty-row">No confirmed IRON / STEEL snapshots saved yet.</td>  <!-- Empty-state message spanning all 5 columns. -->
+            </tr>  <!-- Closes empty-state row. -->
+          </tbody>  <!-- Closes table body. -->
+        </table>  <!-- Closes history table. -->
+      </div>  <!-- Closes horizontal scroll wrapper. -->
+    </section>  <!-- Closes detection history panel. -->
+  </div>  <!-- Closes main outer app shell. -->
 
-  <!-- Full-size snapshot preview modal -->
-  <div id="snapshotModal" class="modal hidden" role="dialog" aria-modal="true">
-    <div class="modal-content">
-      <button id="closeModalBtn" class="btn btn-stop modal-close" type="button">Close</button>
-      <img id="modalImage" alt="Full snapshot preview" />
-      <p id="modalCaption" class="modal-caption"></p>
-    </div>
-  </div>
+  <div id="snapshotModal" class="modal hidden" role="dialog" aria-modal="true">  <!-- Popup overlay to inspect any snapshot full-size. -->
+    <div class="modal-content">  <!-- Dark dialog box holding close button, image, and caption. -->
+      <button id="closeModalBtn" class="btn btn-stop modal-close" type="button">Close</button>  <!-- Closes the enlarged snapshot modal. -->
+      <img id="modalImage" alt="Full snapshot preview" />  <!-- Displays the full-resolution JPEG snapshot when clicked. -->
+      <p id="modalCaption" class="modal-caption"></p>  <!-- Displays timestamp, score, and masked camera source. -->
+    </div>  <!-- Closes modal dialog box. -->
+  </div>  <!-- Closes modal overlay. -->
 
-  <script src="/static/app.js"></script>
-</body>
-</html>
+  <script src="/static/app.js"></script>  <!-- Loads frontend JavaScript controller after DOM elements exist. -->
+</body>  <!-- Closes visible page body. -->
+</html>  <!-- Closes root HTML document. -->
